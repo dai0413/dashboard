@@ -236,59 +236,86 @@ export const ClubTeamSummaryProvider = ({ children }: Props) => {
       },
       seasonId?: string,
     ): Promise<Partial<ClubTeamSummaryCache>> => {
-      const newSeasons = await readTeamCompetitionSeason(teamId);
-
-      if (!newSeasons || newSeasons.data.length === 0) return {};
-
-      const seasons: TeamCompetitionSeason[] = newSeasons.data;
-
-      const todaySeason = seasons.find(
-        (s: TeamCompetitionSeason) =>
-          s.season.start_date &&
-          new Date(s.season.start_date) <= new Date() &&
-          s.season.end_date &&
-          new Date(s.season.end_date) >= new Date(),
-      );
-
-      const currentSeason = seasons.find(
-        (s: TeamCompetitionSeason) => s.season.current,
-      );
-
-      const lastSeason = seasons.reduce(
-        (latest, current) => {
-          if (!current.season?.start_date || !latest?.season?.start_date) {
-            return latest ?? current;
-          }
-
-          return new Date(current.season.start_date) >
-            new Date(latest.season.start_date)
-            ? current
-            : latest;
+      const getNewSeasonData = async (
+        teamId: string,
+        seasonId?: string,
+        seasonDates?: {
+          normalSeason: SeasonDates;
+          transferWindow: SeasonDates;
+          future: SeasonDates;
         },
-        undefined as TeamCompetitionSeason | undefined,
-      );
+      ): Promise<{
+        seasonId: string;
+        seasonDates: {
+          normalSeason: SeasonDates;
+          transferWindow: SeasonDates;
+          future: SeasonDates;
+        };
+      } | null> => {
+        if (seasonId && seasonDates)
+          return { seasonId, seasonDates: seasonDates };
 
-      const nextSelectedTeamCompetitionSeason =
-        todaySeason ?? currentSeason ?? lastSeason;
+        const newSeasons = await readTeamCompetitionSeason(teamId);
 
-      let nextSeasonDates = seasonDates;
+        if (!newSeasons || newSeasons.data.length === 0) return null;
 
-      if (nextSelectedTeamCompetitionSeason) {
-        const nextSeasonRange = convert(
-          ModelType.SEASON,
-          nextSelectedTeamCompetitionSeason.season,
+        const seasons: TeamCompetitionSeason[] = newSeasons.data;
+
+        const todaySeason = seasons.find(
+          (s: TeamCompetitionSeason) =>
+            s.season.start_date &&
+            new Date(s.season.start_date) <= new Date() &&
+            s.season.end_date &&
+            new Date(s.season.end_date) >= new Date(),
         );
-        nextSeasonDates = getWindowDates(nextSeasonRange);
-        setSeasonDates(nextSeasonDates);
 
-        setSelectedTeamCompetitionSeason(nextSelectedTeamCompetitionSeason);
-      }
+        const currentSeason = seasons.find(
+          (s: TeamCompetitionSeason) => s.season.current,
+        );
 
-      const nextSeasonId = seasonId
-        ? seasonId
-        : nextSelectedTeamCompetitionSeason?.season._id;
+        const lastSeason = seasons.reduce(
+          (latest, current) => {
+            if (!current.season?.start_date || !latest?.season?.start_date) {
+              return latest ?? current;
+            }
 
-      if (!nextSeasonId || !nextSeasonDates) return {};
+            return new Date(current.season.start_date) >
+              new Date(latest.season.start_date)
+              ? current
+              : latest;
+          },
+          undefined as TeamCompetitionSeason | undefined,
+        );
+
+        const nextSelectedTeamCompetitionSeason =
+          todaySeason ?? currentSeason ?? lastSeason;
+
+        let nextSeasonDates = seasonDates;
+
+        if (nextSelectedTeamCompetitionSeason) {
+          const nextSeasonRange = convert(
+            ModelType.SEASON,
+            nextSelectedTeamCompetitionSeason.season,
+          );
+          nextSeasonDates = getWindowDates(nextSeasonRange);
+
+          return {
+            seasonId: nextSelectedTeamCompetitionSeason._id,
+            seasonDates: nextSeasonDates,
+          };
+        }
+
+        return null;
+      };
+
+      const newValues = await getNewSeasonData(teamId, seasonId, seasonDates);
+
+      if (!newValues) return {};
+
+      const nextSeasonId = newValues.seasonId;
+      const nextSeasonDates = newValues.seasonDates;
+
+      setSeasonDates(nextSeasonDates);
 
       const [
         player,
@@ -302,7 +329,7 @@ export const ClubTeamSummaryProvider = ({ children }: Props) => {
         statsL,
         staffRegistration,
         radarData,
-        teamCompetitionSeason,
+        // teamCompetitionSeason,
         appearancePlot,
         birthYearPositionMatrix,
         formationPlot,
@@ -323,7 +350,7 @@ export const ClubTeamSummaryProvider = ({ children }: Props) => {
         readStatsL(teamId, nextSeasonId),
         readStaffRegistrations(teamId, nextSeasonId),
         readRadarData(teamId, nextSeasonId),
-        readTeamCompetitionSeason(teamId),
+        // readTeamCompetitionSeason(teamId),
         appearancePlotPanel.reloadFun(
           [],
           [],
@@ -424,7 +451,7 @@ export const ClubTeamSummaryProvider = ({ children }: Props) => {
 
   // season選択で読み込む
   const handleSetSelectedSeason = useCallback(
-    (seasonId: string | number | Date | undefined) => {
+    async (seasonId: string | number | Date | undefined) => {
       const nextSelectedTeamCompetitionSeason =
         teamCompetitionSeason.data.find((s) => s._id === seasonId) ?? null;
 
@@ -440,7 +467,7 @@ export const ClubTeamSummaryProvider = ({ children }: Props) => {
 
         setSeasonDates(newSeasonDates);
 
-        readDatas(
+        await readDatas(
           loadedClubTeamId,
           newSeasonDates,
           nextSelectedTeamCompetitionSeason.season._id,
