@@ -8,27 +8,36 @@ import { NationalCallupOption } from "../types/model/national-callup";
 export const nationalCallup = (
   data: NationalCallup[],
 ): OptionObj<NationalCallupOption> => {
-  const options: NationalCallupOption[] = data.map((d) => ({
-    label: convert(ModelType.NATIONAL_CALLUP, d),
-    key: d._id,
+  const options: NationalCallupOption[] = data.map((d) => {
+    const hasTeamId = !!d.team._id;
 
-    series: {
-      label: convert(ModelType.NATIONAL_MATCH_SERIES, d.series),
-      id: d.series._id,
-    },
-    player: {
-      label: convert(ModelType.PLAYER, d.player),
-      id: d.player._id,
-    },
-    dob: d.player.dob,
-    number: d.number,
-    team: {
-      label: convert(ModelType.TEAM, d.team),
-      id: d.team._id,
-    },
-    team_name: d.team_name,
-    position_group: d.position_group,
-  }));
+    const team = hasTeamId
+      ? {
+          label: convert(ModelType.TEAM, d.team),
+          id: d.team._id,
+        }
+      : undefined;
+    const team_name = !hasTeamId ? d.team.team || d.team_name : undefined;
+
+    return {
+      label: convert(ModelType.NATIONAL_CALLUP, d),
+      key: d._id,
+
+      series: {
+        label: convert(ModelType.NATIONAL_MATCH_SERIES, d.series),
+        id: d.series._id,
+      },
+      player: {
+        label: convert(ModelType.PLAYER, d.player),
+        id: d.player._id,
+      },
+      dob: d.player.dob,
+      number: d.number,
+      team,
+      team_name,
+      position_group: d.position_group,
+    };
+  });
 
   return {
     fields: [
@@ -77,7 +86,7 @@ export const nationalCallup = (
         field: "team_name",
         getValueType: ColumnType.FIELD,
         key: "team_name",
-        displayOnTable: false,
+        displayOnTable: true,
         type: "string",
       },
       {
