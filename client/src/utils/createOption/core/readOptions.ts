@@ -51,13 +51,46 @@ export const readOptions = async <K extends ModelOptionKey>({
   if (key === "national-callup") {
     const datas = response.data as ModelDataMap[ModelType.NATIONAL_CALLUP][];
 
-    const nationalCallups = [
-      ...new Map(datas.map((d) => [d.player._id, d])).values(),
-    ].sort(
-      (a, b) =>
+    const uniqueMap = new Map<string, (typeof datas)[number]>();
+
+    datas.forEach((d) => {
+      const current = uniqueMap.get(d.player._id);
+
+      if (!current) {
+        uniqueMap.set(d.player._id, d);
+        return;
+      }
+
+      const currentJoinedAt = current.joined_at
+        ? new Date(current.joined_at).getTime()
+        : -Infinity;
+
+      const newJoinedAt = d.joined_at
+        ? new Date(d.joined_at).getTime()
+        : -Infinity;
+
+      if (newJoinedAt > currentJoinedAt) {
+        uniqueMap.set(d.player._id, d);
+      }
+    });
+
+    const nationalCallups = [...uniqueMap.values()].sort((a, b) => {
+      // 1. position_group
+      const positionDiff =
         position_group.findIndex((v) => v === a.position_group) -
-        position_group.findIndex((v) => v === b.position_group),
-    );
+        position_group.findIndex((v) => v === b.position_group);
+
+      if (positionDiff !== 0) return positionDiff;
+
+      // 2. player.dob（昇順、未設定は後ろ）
+      const aDob = a.player.dob ? new Date(a.player.dob).getTime() : Infinity;
+      const bDob = b.player.dob ? new Date(b.player.dob).getTime() : Infinity;
+
+      if (aDob !== bDob) return aDob - bDob;
+
+      // 3. player.name
+      return a.player.name.localeCompare(b.player.name, "ja");
+    });
 
     uniqued = nationalCallups as typeof uniqued;
   }
