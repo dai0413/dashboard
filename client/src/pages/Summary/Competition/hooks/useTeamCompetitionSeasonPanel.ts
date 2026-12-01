@@ -36,6 +36,7 @@ export const useTeamCompetitionSeasonPanel = () => {
         getAll: true,
         competition: competitionId,
         season: seasonId,
+        sort: "order",
       },
       handleLoading: (time) => {
         setTeamCompetitionSeasons((prev) => ({

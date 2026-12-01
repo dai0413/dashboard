@@ -60,6 +60,22 @@ export const readOptions = async <K extends ModelOptionKey>({
     );
 
     uniqued = nationalCallups as typeof uniqued;
+  } else if (key === "team") {
+    const teamFilter = filterConditions?.find(
+      (condition) => condition.key === "_id",
+    );
+
+    const teamIds = teamFilter?.value;
+
+    if (Array.isArray(teamIds) && teamIds.length) {
+      const orderMap = new Map(teamIds.map((id, index) => [id, index]));
+
+      uniqued = [...uniqued].sort((a, b) => {
+        return (
+          (orderMap.get(a._id) ?? Infinity) - (orderMap.get(b._id) ?? Infinity)
+        );
+      });
+    }
   }
 
   const options = convertToOption(key, uniqued);
