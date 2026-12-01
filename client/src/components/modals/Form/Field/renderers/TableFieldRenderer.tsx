@@ -23,6 +23,7 @@ import {
 } from "../../../../../utils/data-field";
 import { useForm } from "../../../../../context/form-context";
 import { ViewMode } from "../../../../../types/types";
+import { useQuery } from "../../../../../context/query-context";
 
 type TableFieldRendererProps<T extends keyof FormTypeMap> = {
   value: FormTypeMap[T][keyof FormTypeMap[T]];
@@ -59,6 +60,7 @@ export const TableFieldRenderer = <T extends keyof FormTypeMap>({
   onRowSelect,
 }: TableFieldRendererProps<T>) => {
   const { filterConditionsObj, quickFilterItemsObj } = useForm();
+  const { page } = useQuery();
 
   const filterField = useMemo(() => {
     if (!optionKey) return;
@@ -125,6 +127,7 @@ export const TableFieldRenderer = <T extends keyof FormTypeMap>({
       </div>
       <DataViewContainer
         pageNation="client"
+        newPageNum={page.formPage || 1}
         modelType={optionKey && isModelType(optionKey) ? optionKey : undefined}
         fieldDefinitions={viewOptionData?.fields ? viewOptionData.fields : []}
         filterField={filterField}
