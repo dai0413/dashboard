@@ -44,8 +44,7 @@ export const Tile = <T,>({
   }, [rowSpacing, datas]);
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-      {/* <div className="grid sm:grid-cols-1 md:grid-cols-4 gap-4"> */}
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
       {datas.map((data, index) => {
         const isSelected = selectedKey.includes(getIdKey(data.item));
         const isOpen = openKeys.includes(getIdKey(data.item));
@@ -53,7 +52,7 @@ export const Tile = <T,>({
         return (
           <div
             key={getIdKey(data.item) ?? index}
-            className={`relative border rounded-md p-3 shadow-sm
+            className={`relative border rounded-md p-2 shadow-sm
               ${
                 isSelected ? "bg-blue-100 border-5 border-blue-300" : "bg-white"
               }
