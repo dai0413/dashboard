@@ -46,21 +46,17 @@ export const Tile = <T,>({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
       {datas.map((data, index) => {
-        const isSelected = selectedKey.includes(getIdKey(data.item));
-        const isOpen = openKeys.includes(getIdKey(data.item));
+        const id = getIdKey(data.item);
+        const isSelected = selectedKey.includes(id);
+        const isOpen = openKeys.includes(id);
 
         return (
           <div
-            key={getIdKey(data.item) ?? index}
+            key={id ?? index}
             className={`relative border rounded-md p-2 shadow-sm
-              ${
-                isSelected ? "bg-blue-100 border-5 border-blue-300" : "bg-white"
-              }
-              ${
-                form
-                  ? "cursor-pointer hover:bg-blue-50 hover:border-blue-200"
-                  : ""
-              }
+              
+              ${isSelected ? "bg-blue-50 border-blue-400 ring-2 ring-blue-400" : "bg-white"}
+              ${form ? "cursor-pointer hover:bg-blue-50 hover:border-blue-200" : ""}
             `}
             onClick={form ? () => onActionClick?.(index, data.item) : undefined}
           >
@@ -68,7 +64,10 @@ export const Tile = <T,>({
             {edit && (
               <button
                 className="absolute top-2 right-2 text-gray-400 hover:text-red-500"
-                onClick={() => onDeleteClick?.(index)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDeleteClick?.(index);
+                }}
               >
                 <XMarkIcon className="w-5 h-5" />
               </button>
@@ -119,7 +118,7 @@ export const Tile = <T,>({
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      toggleOpen(getIdKey(data.item));
+                      toggleOpen(id);
                     }}
                     className="text-gray-500 hover:text-gray-700"
                   >
