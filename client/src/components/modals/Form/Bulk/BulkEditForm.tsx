@@ -28,7 +28,7 @@ const BulkEditForm = <T extends keyof FormTypeMap>({
     filterConditionsObj,
   } = useForm<T>();
 
-  const { setPage } = useQuery();
+  const { setPage, page } = useQuery();
 
   type Focus = {
     field?: FormFieldDefinition<T>;
@@ -123,6 +123,7 @@ const BulkEditForm = <T extends keyof FormTypeMap>({
       <DataViewContainer
         pageNation="client"
         totalCount={many?.state.length || 0}
+        newPageNum={page.formPage}
         fieldDefinitions={headers}
         renderFieldCell={(
           header: TableHeader<Record<string, any>>,

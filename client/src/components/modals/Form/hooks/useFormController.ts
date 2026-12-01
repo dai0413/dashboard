@@ -19,6 +19,7 @@ export const useFormController = <
     isEditing,
     formMode,
     isProcessing,
+    formOperator: { resetForm },
     steps: { formSteps, currentStep, prevStep, nextData, processStep },
   } = useForm<T>();
 
@@ -37,7 +38,10 @@ export const useFormController = <
     modelType,
 
     isOpen,
-    close,
+    close: () => {
+      resetForm();
+      close();
+    },
 
     inputMode,
     isEditing,
