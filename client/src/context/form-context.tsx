@@ -260,6 +260,7 @@ export const FormProvider = <T extends ModelType>({
 
   const startForm = async (args: StartFormArgs<T>): Promise<boolean> => {
     setIsProcessing(true);
+    resetOptions();
 
     const failed = () => {
       setIsProcessing(false);
@@ -801,8 +802,15 @@ export const FormProvider = <T extends ModelType>({
   };
 
   const resetForm = () => {
+    setModelType(null);
+    setCurrentStep(0);
+    setFormSteps([]);
+    setInitialFormData(null);
     resetFormData();
     resetFormDatas();
+    resetOptions();
+    setFilterConditionsObj({});
+    setQuickFilterIteemsObj({});
   };
 
   const handleFormData: ArrayHandleFormData<T> = ({
