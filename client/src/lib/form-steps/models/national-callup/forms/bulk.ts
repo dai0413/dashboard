@@ -22,6 +22,8 @@ import { QuickFilterItem } from "../../../../../types/table";
 type BaseModel = ModelType.NATIONAL_CALLUP;
 const baseModel = ModelType.NATIONAL_CALLUP;
 
+const limit = 5;
+
 export const bulk: FormStep<ModelType.NATIONAL_CALLUP>[] = [
   {
     stepLabel: "代表試合シリーズを選択",
@@ -47,7 +49,7 @@ export const bulk: FormStep<ModelType.NATIONAL_CALLUP>[] = [
           team: item?.team._id,
           joined_at: `<${item.joined_at}`,
           sort: "-joined_at",
-          limit: 3,
+          limit: limit,
         },
       });
 
@@ -89,11 +91,11 @@ export const bulk: FormStep<ModelType.NATIONAL_CALLUP>[] = [
 
         return {
           key: `series-all`,
-          label: "過去3件",
+          label: `過去${limit}件`,
           filterCondition: [
             {
               key: "series",
-              label: "過去3件",
+              label: `過去${limit}件`,
               type: "select",
               filterKey: "series",
               filterable: true,
@@ -105,9 +107,9 @@ export const bulk: FormStep<ModelType.NATIONAL_CALLUP>[] = [
         };
       };
 
-      const quickFilterItems: QuickFilterItem[] = res.data
-        .slice(0, 3)
-        .map((data, index) => createFilterCondition(data, getLabel(index)));
+      const quickFilterItems: QuickFilterItem[] = res.data.map((data, index) =>
+        createFilterCondition(data, getLabel(index)),
+      );
 
       const QuickFilterItemsByKey: QuickFilterItemsByKey = {
         "national-callup": [...quickFilterItems, all(res.data)],
@@ -145,14 +147,14 @@ export const bulk: FormStep<ModelType.NATIONAL_CALLUP>[] = [
           formData: {
             key: row.key,
             player: row.player.id,
-            team: row.team.id,
+            team: row.team ? row.team.id : undefined,
             team_name: row.team_name,
             position_group: row.position_group as string,
           },
           formLabel: {
             key: `${row.player.label}`,
             player: row.player.label,
-            team: row.team.label,
+            team: row.team?.label ? row.team.label : undefined,
             team_name: row.team_name,
             position_group: row.position_group,
           },

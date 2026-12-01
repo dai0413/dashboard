@@ -11,7 +11,7 @@ export type NationalCallupOption = {
   player: Label;
   dob?: Date;
   number?: number;
-  team: Label;
+  team?: Label;
   team_name?: string;
   position_group?: PositionGroup;
 };

@@ -42,6 +42,10 @@ const NationalCallupPanel = ({ summary }: { summary: UsePlayerSummary }) => {
             field: "series",
             to: APP_ROUTES.NATIONAL_MATCH_SERIES_SUMMARY,
           },
+          {
+            field: "team",
+            to: APP_ROUTES.TEAM_SUMMARY,
+          },
         ]}
         initialData={{ formData: { player: id } }}
       />
