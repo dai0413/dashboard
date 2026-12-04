@@ -160,6 +160,7 @@ const DataView = <T,>({
     if (!columnVisibility || isEmptyObject(columnVisibility)) return [];
     const val =
       headers
+        ?.filter((h) => columnVisibility[h.key])
         ?.filter((h) => columnVisibility[h.key].display)
         .map((h) => ({ ...h, index: columnVisibility[h.key].index }))
         .sort((a, b) => {
