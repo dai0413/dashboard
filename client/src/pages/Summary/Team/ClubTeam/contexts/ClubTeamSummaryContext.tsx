@@ -300,7 +300,7 @@ export const ClubTeamSummaryProvider = ({ children }: Props) => {
           nextSeasonDates = getWindowDates(nextSeasonRange);
 
           return {
-            seasonId: nextSelectedTeamCompetitionSeason._id,
+            seasonId: nextSelectedTeamCompetitionSeason.season._id,
             seasonDates: nextSeasonDates,
           };
         }
