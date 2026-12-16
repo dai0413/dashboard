@@ -53,7 +53,7 @@ const Info = ({ summary }: { summary: UseCompetitionSummary }) => {
         };
       })
       .filter((item) => item !== undefined);
-  }, [matchRelatedItems, selected]);
+  }, [matchRelatedItems, selected, selectedOption]);
 
   return (
     <>

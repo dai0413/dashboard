@@ -10,7 +10,7 @@ import {
   FilterableFieldDefinition,
   SortableFieldDefinition,
 } from "@dai0413/myorg-shared";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   isCustomOptionType,
   isModelType,
@@ -23,7 +23,6 @@ import {
 } from "../../../../../utils/data-field";
 import { useForm } from "../../../../../context/form-context";
 import { ViewMode } from "../../../../../types/types";
-import { useQuery } from "../../../../../context/query-context";
 
 type TableFieldRendererProps<T extends keyof FormTypeMap> = {
   value: FormTypeMap[T][keyof FormTypeMap[T]];
@@ -60,7 +59,7 @@ export const TableFieldRenderer = <T extends keyof FormTypeMap>({
   onRowSelect,
 }: TableFieldRendererProps<T>) => {
   const { filterConditionsObj, quickFilterItemsObj } = useForm();
-  const { page } = useQuery();
+  const [page, setPage] = useState<number>(1);
 
   const filterField = useMemo(() => {
     if (!optionKey) return;
@@ -127,7 +126,7 @@ export const TableFieldRenderer = <T extends keyof FormTypeMap>({
       </div>
       <DataViewContainer
         pageNation="client"
-        newPageNum={page.formPage || 1}
+        newPageNum={page}
         modelType={optionKey && isModelType(optionKey) ? optionKey : undefined}
         fieldDefinitions={viewOptionData?.fields ? viewOptionData.fields : []}
         filterField={filterField}
@@ -169,13 +168,14 @@ export const TableFieldRenderer = <T extends keyof FormTypeMap>({
           }
         }}
         selectedKey={Array.isArray(value) ? value : ([value] as string[])}
-        handlePageChange={
+        handlePageChange={async (page, filterConditions, sortConditions) => {
           optionSource === OptionSource.REMOTE ||
           optionSource === OptionSource.CUSTOM
-            ? (page, filterConditions, sortConditions) =>
-                handlePageChange(page, filterConditions, sortConditions)
-            : undefined
-        }
+            ? handlePageChange(page, filterConditions, sortConditions)
+            : undefined;
+
+          setPage(page);
+        }}
         reloadFun={
           optionSource === OptionSource.REMOTE
             ? (

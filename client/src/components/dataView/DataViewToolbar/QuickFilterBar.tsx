@@ -8,7 +8,6 @@ import {
 import { useSort } from "../../../context/sort-context";
 import { toggleQuickFilter } from "../../../utils/quickFilter/toggleQuickFilter";
 import QuickFilterTabs from "./QuickFilterTabs";
-import { useQuery } from "../../../context/query-context";
 
 type QuickFilterBarProps = {
   items: QuickFilterItem[];
@@ -30,7 +29,6 @@ const QuickFilterBar = ({
 }: QuickFilterBarProps) => {
   const { filterConditions, setFilterConditions } = useFilter();
   const { sortConditions } = useSort();
-  const { setPage } = useQuery();
 
   const [selectTab, setSelectTab] = useState<string[]>([]);
 
@@ -89,7 +87,7 @@ const QuickFilterBar = ({
             await handleOnClick(item.filterCondition, item.removeKey);
           }
 
-          return setPage("formPage", 1);
+          return;
         }
 
         // 単一選択
@@ -101,7 +99,7 @@ const QuickFilterBar = ({
           await handleOnClick(item.filterCondition, item.removeKey);
         }
 
-        setPage("formPage", 1);
+        return;
       }}
     />
   );

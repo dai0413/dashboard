@@ -4,7 +4,6 @@ import { DataViewContainer } from "../../../dataView";
 import { RenderField } from "../Field/Field";
 import { useState } from "react";
 import { IconButton, IconTextButton } from "../../../buttons";
-import { useQuery } from "../../../../context/query-context";
 import { useForm } from "../../../../context/form-context";
 import { ColumnType, TableHeader } from "../../../../types/table";
 import { HandleFormData } from "../../../../types/form/handleFormData";
@@ -14,6 +13,8 @@ type RenderFieldProps = {
   isTableOpen: boolean;
   toggleTableOpen: () => void;
 };
+
+const itemsPerPage = 10;
 
 const BulkEditForm = <T extends keyof FormTypeMap>({
   isTableOpen,
@@ -28,20 +29,19 @@ const BulkEditForm = <T extends keyof FormTypeMap>({
     filterConditionsObj,
   } = useForm<T>();
 
-  const { setPage, page } = useQuery();
-
   type Focus = {
     field?: FormFieldDefinition<T>;
     rowIndex: number;
   };
 
   const [focus, setFocus] = useState<Focus | null>(null);
+  const [page, setPage] = useState<number>(1);
 
   const formData: FormTypeMap[T] | undefined | null =
     focus && many?.state[focus.rowIndex];
   const formLabel = focus && many?.stateLabel[focus.rowIndex];
 
-  const handleSetPage = (p: number) => setPage("formPage", p);
+  const handleSetPage = (p: number) => setPage(p);
 
   const fieldCopy =
     formSteps[currentStep].many && formSteps[currentStep].fieldCopy
@@ -89,6 +89,7 @@ const BulkEditForm = <T extends keyof FormTypeMap>({
               formData,
               formLabel,
               duplicateCheck: fieldCopy.duplicateCheck,
+              setPage: setPage,
             });
           }
         }}
@@ -123,7 +124,8 @@ const BulkEditForm = <T extends keyof FormTypeMap>({
       <DataViewContainer
         pageNation="client"
         totalCount={many?.state.length || 0}
-        newPageNum={page.formPage}
+        newItemsPerPage={itemsPerPage}
+        newPageNum={page}
         fieldDefinitions={headers}
         renderFieldCell={(
           header: TableHeader<Record<string, any>>,
@@ -176,9 +178,11 @@ const BulkEditForm = <T extends keyof FormTypeMap>({
               />
             );
         }}
-        handlePageChange={async (p: number) => setPage("formPage", p)}
+        handlePageChange={async (p: number) => setPage(p)}
         edit={true}
-        deleteOnClick={many?.deleteFormDatas}
+        deleteOnClick={(index: number) => {
+          many?.deleteFormDatas({ index, setPage });
+        }}
         selectedKey={requiredField}
         viewModes={[ViewMode.TABLE, ViewMode.TILE]}
         viewData={{

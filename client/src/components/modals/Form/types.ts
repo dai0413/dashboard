@@ -26,5 +26,4 @@ export type FormController<T extends keyof FormTypeMap> = {
   isTableOpen: boolean;
   toggleTableOpen: () => void;
   setIsTableOpen: (v: boolean) => void;
-  setFormPage: (p: number) => void;
 };

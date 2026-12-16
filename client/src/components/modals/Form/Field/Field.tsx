@@ -27,7 +27,6 @@ import { applySortClient } from "../../../../utils/sort/applySortClient";
 import { getOptions, readOptions } from "../../../../utils/createOption";
 import { OptionType } from "../../../../utils/createOption/types/preset";
 import { CustomOptionType } from "../../../../utils/createOption/types/custom";
-import { useQuery } from "../../../../context/query-context";
 
 type RenderFieldProps<T extends keyof FormTypeMap> = {
   field: FormFieldDefinition<T>;
@@ -51,7 +50,6 @@ const RenderFieldBase = <T extends keyof FormTypeMap>({
 }: RenderFieldProps<T>) => {
   const { multi, key, fieldType, valueType, uniqueInArray, lengthInArray } =
     field;
-  const { setPage } = useQuery();
   const formDataKey = key as keyof FormTypeMap[T];
 
   const [optionKey, setOptionKey] = useState<keyof OptionsMap>(
@@ -107,7 +105,6 @@ const RenderFieldBase = <T extends keyof FormTypeMap>({
       setViewOptionData(nextViewOptionData);
     }
 
-    setPage("formPage", page);
     setOptionIsLoading(false);
   };
 

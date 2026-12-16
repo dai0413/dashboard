@@ -68,7 +68,6 @@ export const FormPresenter = <T extends keyof FormTypeMap>(
         text: formMode === FormMode.CREATE ? "追加" : "更新",
         onClick: () => {
           steps.processStep();
-          // props.setFormPage(1);
         },
       };
     } else {

@@ -45,6 +45,7 @@ import { advanceStep } from "../lib/form-engine/advanceStep";
 import { Many } from "../types/form/many";
 import { AddFormDatasParams } from "../types/form/addFormDatas";
 import { Single } from "../types/form/single";
+import { DeleteFormDatasParams } from "../types/form/deleteFormDatas";
 
 type FormContextValue<T extends ModelType> = {
   modelType: T | null;
@@ -923,7 +924,7 @@ export const FormProvider = <T extends ModelType>({
     }
   };
 
-  const deleteFormDatas = (index: number) => {
+  const deleteFormDatas = ({ index, setPage }: DeleteFormDatasParams) => {
     const newFormDatas = formDatas.filter((_d, i) => i !== index);
     const newFormLabels = formLabels.filter((_d, i) => i !== index);
 
@@ -935,6 +936,14 @@ export const FormProvider = <T extends ModelType>({
 
     setMetaDatas(newMetaDatas);
     setMetaDataLabels(newMetaDataLabes);
+
+    const newCount = newFormDatas.length;
+
+    // 10件の倍数になったら1ページ戻す
+    if (newCount > 0 && newCount % 10 === 0) {
+      const newPage = Math.ceil(newCount / 10);
+      setPage?.(newPage);
+    }
   };
 
   // ////////////////////////////////////////////////////// //

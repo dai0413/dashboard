@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useAlert } from "../../../../context/alert-context";
 import { useForm } from "../../../../context/form-context";
 import { useModal } from "../../../../context/modal-context";
-import { useQuery } from "../../../../context/query-context";
 import { FormTypeMap } from "../../../../types/models";
 import { FormController } from "../types";
 
@@ -27,12 +26,9 @@ export const useFormController = <
     modal: { alert, resetAlert },
   } = useAlert();
 
-  const { setPage } = useQuery();
-
   const [isTableOpen, setIsTableOpen] = useState(false);
 
   const toggleTableOpen = () => setIsTableOpen((prev) => !prev);
-  const setFormPage = (p: number) => setPage("formPage", p);
 
   const value: FormController<T> = {
     modelType,
@@ -60,7 +56,6 @@ export const useFormController = <
     isTableOpen,
     toggleTableOpen,
     setIsTableOpen,
-    setFormPage,
   };
 
   return value;
